@@ -1,0 +1,6 @@
+{
+  "name": "تلوين الحروف والحيوانات | Kids Coloring World",
+  "description": "تطبيق تعليمي تفاعلي للأطفال من عمر 3 إلى 8 سنوات لتلوين الحروف العربية والإنجليزية والحيوانات مع النطق الصوتي والأصوات المرحة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
