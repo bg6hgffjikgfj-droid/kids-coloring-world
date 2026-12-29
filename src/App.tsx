@@ -232,6 +232,19 @@ export default function App() {
     setProgress(DEFAULT_PROGRESS);
   };
 
+  const handleUnlockBonusAnimal = (bonusId: string) => {
+    setProgress((prev) => {
+      const existing = prev.unlockedBonusIds ?? [];
+      if (existing.includes(bonusId)) return prev;
+      const next: UserProgress = {
+        ...prev,
+        unlockedBonusIds: [...existing, bonusId],
+      };
+      saveProgress(next);
+      return next;
+    });
+  };
+
   const todayKey = getTodayKey();
 
   return (
@@ -260,6 +273,7 @@ export default function App() {
             onSkipDaily={() => setSkippedDailyKey(todayKey)}
             onNavigate={handleNavigate}
             onStartColoring={handleStartColoring}
+            onUnlockBonusAnimal={handleUnlockBonusAnimal}
             onOpenParentZone={() => setShowParentZoneGate(true)}
           />
         )}

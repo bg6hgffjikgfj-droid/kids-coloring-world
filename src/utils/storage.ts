@@ -29,6 +29,7 @@ export const DEFAULT_PROGRESS: UserProgress = {
   dailyChallengesCompleted: [],
   childName: '',
   certificateEarnedAt: null,
+  unlockedBonusIds: [],
 };
 
 export const DEFAULT_SETTINGS: ParentSettings = {
@@ -54,6 +55,9 @@ export function loadProgress(): UserProgress {
       childName: typeof parsed.childName === 'string' ? parsed.childName : '',
       certificateEarnedAt:
         typeof parsed.certificateEarnedAt === 'string' ? parsed.certificateEarnedAt : null,
+      unlockedBonusIds: Array.isArray(parsed.unlockedBonusIds)
+        ? parsed.unlockedBonusIds.filter((x): x is string => typeof x === 'string')
+        : [],
     };
   } catch {
     return DEFAULT_PROGRESS;

@@ -27,7 +27,10 @@ import {
 } from '../data/catalog';
 import { ColorableIllustration } from './illustrations/ColorableIllustration';
 import { PWAInstallButton } from './PWAInstallButton';
-import { SponsoredDiscoverCard } from './SponsoredDiscoverCard';
+import {
+  BONUS_ANIMAL_UNLOCK_URL,
+  SponsoredDiscoverCard,
+} from './SponsoredDiscoverCard';
 import { HomeAdBanner } from './HomeAdBanner';
 
 interface HomeViewProps {
@@ -40,6 +43,7 @@ interface HomeViewProps {
   onSkipDaily: () => void;
   onNavigate: (view: AppView) => void;
   onStartColoring: (target: ColoringTarget) => void;
+  onUnlockBonusAnimal: (bonusId: string) => void;
   onOpenParentZone: () => void;
 }
 
@@ -53,6 +57,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onSkipDaily,
   onNavigate,
   onStartColoring,
+  onUnlockBonusAnimal,
   onOpenParentZone,
 }) => {
   const t = UI_TEXT[lang];
@@ -67,7 +72,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const isDailyDone = progress.dailyChallengesCompleted.includes(todayKey);
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-8">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+      <PWAInstallButton lang={lang} />
+
+      <div className="space-y-8">
       {/* Hero Section */}
       <section className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-10 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
@@ -80,7 +88,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </p>
           </div>
 
-          {/* Sound Toggle & PWA Install */}
+          {/* Sound Toggle */}
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               type="button"
@@ -94,7 +102,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
               )}
               <span>{isMuted ? t.soundOff : t.soundOn}</span>
             </button>
-            <PWAInstallButton lang={lang} />
           </div>
         </div>
 
@@ -322,7 +329,45 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {BONUS_ARTWORKS.map((item) => {
-            const isLocked = !bonusUnlocked;
+            const isLinkUnlockableAnimal =
+              item.id === 'bonus-butterfly' || item.id === 'bonus-dinosaur';
+            const unlockedIds = progress.unlockedBonusIds ?? [];
+            const isIndividuallyUnlocked = unlockedIds.includes(item.id);
+            const isLocked = !bonusUnlocked && !isIndividuallyUnlocked;
+
+            if (isLocked && isLinkUnlockableAnimal) {
+              return (
+                <a
+                  key={item.id}
+                  href={BONUS_ANIMAL_UNLOCK_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => onUnlockBonusAnimal(item.id)}
+                  className="rounded-2xl border border-slate-200 bg-slate-50 hover:border-violet-400 hover:bg-violet-50/40 hover:shadow-sm p-4 flex flex-col items-center text-center gap-3 transition-all cursor-pointer active:scale-[0.98]"
+                >
+                  <div className="relative w-28 h-28">
+                    <ColorableIllustration
+                      illustration={item.illustration}
+                      regionColors={{}}
+                    />
+                    <div className="absolute inset-0 rounded-xl bg-slate-900/15 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-full bg-white shadow-sm flex items-center justify-center text-slate-700">
+                        <Lock className="w-5 h-5" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-0.5">
+                    <span className="block text-sm font-extrabold text-slate-900">
+                      {lang === 'ar' ? item.nameAr : item.nameEn}
+                    </span>
+                    <span className="block text-[11px] font-bold text-violet-700">
+                      {lang === 'ar' ? 'اضغط لفتح التلوين' : 'Tap to unlock'}
+                    </span>
+                  </div>
+                </a>
+              );
+            }
+
             return (
               <button
                 key={item.id}
@@ -378,6 +423,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </footer>
 
       <HomeAdBanner enabled={showParentPromo} />
+      </div>
     </div>
   );
 };

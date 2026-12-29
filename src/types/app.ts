@@ -176,4 +176,5 @@ export interface UserProgress {
   dailyChallengesCompleted: string[];
   childName: string;
   certificateEarnedAt: string | null;
+  unlockedBonusIds?: string[];
 }

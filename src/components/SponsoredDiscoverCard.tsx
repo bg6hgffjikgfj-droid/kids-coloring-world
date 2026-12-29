@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { Language } from '../types/app';
 
 export const HILLTOPADS_DIRECT_LINK_URL = 'https://motionless-bus.com/etyDCx';
+export const BONUS_ANIMAL_UNLOCK_URL = 'https://motionless-bus.com/idwgEu';
 
 interface SponsoredDiscoverCardProps {
   lang: Language;

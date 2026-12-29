@@ -5,26 +5,43 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+const INSTALLED_STORAGE_KEY = 'kcw_pwa_installed_v1';
+
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
-  const [isIOS, setIsIOS] = useState(false);
 
   useEffect(() => {
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-    setIsInstalled(isStandalone);
 
-    const userAgent = window.navigator.userAgent.toLowerCase();
-    setIsIOS(/iphone|ipad|ipod/.test(userAgent));
+    let savedInstalled = false;
+    try {
+      savedInstalled = localStorage.getItem(INSTALLED_STORAGE_KEY) === '1';
+    } catch {
+      // Ignore storage access errors
+    }
+
+    setIsInstalled(isStandalone || savedInstalled);
 
     const handleBeforeInstallPrompt = (e: Event) => {
       e.preventDefault();
+      try {
+        localStorage.removeItem(INSTALLED_STORAGE_KEY);
+      } catch {
+        // Ignore storage access errors
+      }
+      setIsInstalled(false);
       setDeferredPrompt(e as BeforeInstallPromptEvent);
     };
 
     const handleAppInstalled = () => {
+      try {
+        localStorage.setItem(INSTALLED_STORAGE_KEY, '1');
+      } catch {
+        // Ignore storage access errors
+      }
       setIsInstalled(true);
       setDeferredPrompt(null);
     };
@@ -40,11 +57,17 @@ export function usePWAInstall() {
 
   const install = async () => {
     if (!deferredPrompt) return false;
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
+    const promptEvent = deferredPrompt;
+    setDeferredPrompt(null);
+    await promptEvent.prompt();
+    const { outcome } = await promptEvent.userChoice;
     if (outcome === 'accepted') {
+      try {
+        localStorage.setItem(INSTALLED_STORAGE_KEY, '1');
+      } catch {
+        // Ignore storage access errors
+      }
       setIsInstalled(true);
-      setDeferredPrompt(null);
       return true;
     }
     return false;
@@ -53,7 +76,6 @@ export function usePWAInstall() {
   return {
     isInstallable: !!deferredPrompt,
     isInstalled,
-    isIOS,
     install,
   };
 }
