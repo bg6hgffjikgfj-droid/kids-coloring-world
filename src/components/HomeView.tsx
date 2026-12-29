@@ -28,6 +28,7 @@ import {
 import { ColorableIllustration } from './illustrations/ColorableIllustration';
 import { PWAInstallButton } from './PWAInstallButton';
 import { SponsoredDiscoverCard } from './SponsoredDiscoverCard';
+import { HomeAdBanner } from './HomeAdBanner';
 
 interface HomeViewProps {
   lang: Language;
@@ -375,6 +376,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <span>{lang === 'ar' ? 'منطقة أولياء الأمور' : 'Parent Zone'}</span>
         </button>
       </footer>
+
+      <HomeAdBanner enabled={showParentPromo} />
     </div>
   );
 };
